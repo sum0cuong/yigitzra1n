@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="yigitzra1n desktop utility for tethered iOS 16.7.16 and iOS 18.7.12 installation, DFU guidance, and device maintenance.">
+  <title>yigitzra1n</title>
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+  <div class="shell" id="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Primary navigation">
+      <div class="sb-top">
+        <div class="brand-wrap">
+          <button type="button" class="brand-btn" id="brand-easter-btn" aria-describedby="brand-tip" aria-label="yigitzra1n pronunciation">
+            <img class="brand-logo" src="/assets/logo.png" alt="yigitzra1n" width="136" height="30" fetchpriority="high">
+          </button>
+          <div class="brand-tip" id="brand-tip" role="tooltip">
+            <strong>yiiitszrain</strong>
+            <span>TR: yiğisreyin</span>
+          </div>
+        </div>
+        <div class="sb-meta mono">
+          <span id="app-ver">v6.0.0</span>
+          <span id="app-plat"></span>
+        </div>
+      </div>
+
+      <div class="sb-target">
+        <label for="target-select" class="visually-hidden">Target device</label>
+        <select id="target-select" class="sb-select" aria-label="Target device">
+          <option value="auto">Auto (USB)</option>
+          <option value="n71_ios16">iPhone 6s (iOS 16.7.16)</option>
+          <option value="n66_ios16">iPhone 6s Plus (iOS 16.7.16)</option>
+          <option value="d111_ios18">iPhone 7 Plus · Intel (iOS 18.7.12)</option>
+          <option value="d101_ios18">iPhone 7 · Intel (Experimental)</option>
+          <option value="d11_ios18">iPhone 7 Plus · Qualcomm (Experimental)</option>
+          <option value="d10_ios18">iPhone 7 · Qualcomm (Experimental)</option>
+        </select>
+        <div class="sb-dev mono" id="dev-status" data-state="disconnected">No device</div>
+      </div>
+
+      <nav class="sb-nav" role="tablist" aria-orientation="vertical" aria-label="Views">
+        <button type="button" role="tab" class="nav-btn" data-tab="main" aria-selected="true">Main</button>
+        <button type="button" role="tab" class="nav-btn" data-tab="dfu" aria-selected="false">DFU</button>
+        <button type="button" role="tab" class="nav-btn" data-tab="tools" aria-selected="false">Tools</button>
+        <button type="button" role="tab" class="nav-btn" data-tab="messages" aria-selected="false">
+          <span>Messages</span>
+          <span class="unread-count mono" id="msg-unread-badge" hidden>0</span>
+        </button>
+        <button type="button" role="tab" class="nav-btn" data-tab="forum" aria-selected="false">Forum</button>
+        <button type="button" class="nav-link-btn" id="nav-guide-btn">
+          <span>Guide</span>
+          <span class="nav-ext-arrow" aria-hidden="true">↗</span>
+        </button>
+      </nav>
+
+      <dl class="sb-facts mono">
+        <div><dt>Device</dt><dd id="fact-device">Not connected</dd></div>
+        <div><dt>Target</dt><dd id="fact-target">Auto</dd></div>
+        <div><dt>IPSWs</dt><dd id="fact-ipsw">-</dd></div>
+        <div><dt>Images</dt><dd id="fact-prep">-</dd></div>
+        <div><dt id="lbl-block">Boot Block</dt><dd id="fact-block">-</dd></div>
+        <div><dt>Stage</dt><dd id="fact-stage">-</dd></div>
+        <div class="fact-id-row">
+          <dt>ID</dt>
+          <dd class="fact-id-cell">
+            <span id="fact-client-id">-</span>
+            <button type="button" class="id-eye-btn" aria-label="Show support ID" aria-pressed="false" title="Show / hide ID">
+              <svg class="eye-open" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+            </button>
+            <span class="copy">
+              <button type="button" class="link-btn copy-button" command="--copy" commandfor="fact-client-id" aria-label="Copy support ID">Copy</button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="sb-foot">
+        <button type="button" class="btn btn-quiet" id="btn-folder">Folder</button>
+        <button type="button" class="btn btn-quiet" id="theme-toggle">Dark</button>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <header class="mobile-bar">
+        <button type="button" class="btn btn-quiet" id="sb-mobile-btn" aria-expanded="false" aria-controls="app-sidebar">Menu</button>
+        <button type="button" class="brand-btn" id="brand-easter-btn-sm" aria-label="yigitzra1n">
+          <img class="brand-logo" src="/assets/logo.png" alt="yigitzra1n" width="96" height="21">
+        </button>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <div id="broadcast-toast" class="msg-toast app-notice" role="status" aria-live="polite" hidden>
+          <div class="msg-toast-body">
+            <strong id="broadcast-toast-title">yigitzra1n</strong>
+            <span id="broadcast-toast-text" class="muted"></span>
+          </div>
+          <div class="msg-toast-actions">
+            <button type="button" class="notice-close-btn" id="broadcast-toast-dismiss" aria-label="Close notice">&times;</button>
+          </div>
+        </div>
+        <div id="msg-toast" class="msg-toast" role="status" aria-live="polite" hidden>
+          <div class="msg-toast-body">
+            <strong id="msg-toast-title">New message from Yigit</strong>
+            <span id="msg-toast-text" class="muted"></span>
+          </div>
+          <div class="msg-toast-actions">
+            <button type="button" class="btn btn-accent btn-xs" id="msg-toast-open">Open</button>
+            <button type="button" class="btn btn-quiet btn-xs" id="msg-toast-dismiss">Dismiss</button>
+          </div>
+        </div>
+        <section id="tab-main" class="pane">
+          <div class="main-top">
+            <div class="main-hero">
+              <img class="phone-img" id="main-phone-img" src="/assets/iphone6s.png" alt="iPhone 6s" width="84" height="172" fetchpriority="high">
+              <div class="hero-copy">
+                <h1 class="page-title" id="hero-device-title">iPhone 6s</h1>
+                <div class="hero-sub mono" id="hero-ios-ver">iOS 16.7.16</div>
+                <div class="step-track mono" id="workflow-guide" aria-live="polite">
+                  <span class="step-node" id="gstep-1" data-state="next">1 Prepare</span>
+                  <span class="step-sep">/</span>
+                  <span class="step-node" id="gstep-2" data-state="idle">2 Install</span>
+                  <span class="step-sep">/</span>
+                  <span class="step-node" id="gstep-3" data-state="idle">3 Boot</span>
+                </div>
+                <div class="guide-hint visually-hidden" id="guide-hint"></div>
+              </div>
+              <button type="button" class="hero-site-link mono" id="btn-open-site" aria-label="Open yigitzra1n.com">
+                <span>yigitzra1n.com</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+
+            <div class="aux-bar">
+              <button type="button" class="btn btn-util" data-run="doctor">Doctor</button>
+              <button type="button" class="btn btn-util" data-run="install-app">Install App</button>
+              <button type="button" class="btn btn-util" id="btn-ssh-rd" data-run="ssh-ramdisk">SSH RamDisk</button>
+              <button type="button" class="btn btn-util" data-run="update">Update</button>
+              <button type="button" class="btn btn-util btn-danger aux-end" id="btn-uninstall">Uninstall</button>
+            </div>
+          </div>
+
+          <div class="action-list">
+            <div class="action-row" id="row-prepare">
+              <div class="action-lead">
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                </span>
+                <div class="action-body">
+                  <div class="action-meta">
+                    <strong>Prepare</strong>
+                    <span class="state-label mono" id="badge-prepare" data-state="next">Next</span>
+                  </div>
+                  <div class="action-desc" id="desc-prepare">Download firmware assets and build iOS 16.7.16 images.</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-action btn-accent" id="btn-prepare" data-run="prepare">Prepare</button>
+            </div>
+
+            <div class="action-row" id="row-install">
+              <div class="action-lead">
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+                </span>
+                <div class="action-body">
+                  <div class="action-meta">
+                    <strong>Install</strong>
+                    <span class="state-label mono" id="badge-install" data-state="idle">Step 2</span>
+                  </div>
+                  <div class="action-desc" id="desc-install">Install over DFU and save the boot block. Requires stock iOS 15.8.8.</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-action" id="btn-install" data-run="install">Install</button>
+            </div>
+
+            <div class="action-row" id="row-boot">
+              <div class="action-lead">
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
+                </span>
+                <div class="action-body">
+                  <div class="action-meta">
+                    <strong>Boot</strong>
+                    <span class="state-label mono" id="badge-boot" data-state="idle">Step 3</span>
+                    <div class="inline-opts">
+                      <label class="chk"><input type="checkbox" id="opt-verbose"> Verbose (-v)</label>
+                      <label class="chk" id="opt-ssv-wrap"><input type="checkbox" id="opt-ssv"> Sealed SSV</label>
+                    </div>
+                  </div>
+                  <div class="action-desc" id="desc-boot">Tethered boot the device into the installed iOS build.</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-action" id="btn-boot" data-run="boot">Boot</button>
+            </div>
+
+            <div class="action-row" id="row-patch">
+              <div class="action-lead">
+                <span class="action-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/></svg>
+                </span>
+                <div class="action-body">
+                  <div class="action-meta">
+                    <strong>Patch</strong>
+                    <div class="inline-opts">
+                      <label class="chk"><input type="checkbox" id="opt-rebuild"> Force rebuild</label>
+                      <label class="chk"><input type="checkbox" id="opt-restore"> Restore backups</label>
+                    </div>
+                  </div>
+                  <div class="action-desc" id="desc-patch">Apply kernel, DeviceTree, and system fixes over USB SSH.</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-action" data-run="patch">Patch</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-dfu" class="pane" hidden>
+          <div class="dfu-layout">
+            <div class="dfu-frame" id="dfu-frame">
+              <img class="phone-img phone-img-lg" id="dfu-phone-img" src="/assets/iphone6s.png" alt="iPhone 6s DFU" width="128" height="262">
+              <span class="pin pin-power" id="pin-power" aria-hidden="true">POWER</span>
+              <span class="pin pin-home" id="pin-home" aria-hidden="true">HOME</span>
+            </div>
+
+            <div class="dfu-info">
+              <h2 class="section-title" id="dfu-step-title">Enter DFU Mode</h2>
+              <div class="dfu-meta mono">
+                <span id="dfu-live-mode">No device</span>
+                <span id="dfu-sync-state" class="muted">Manual mode</span>
+              </div>
+              <p id="dfu-step-desc" class="dfu-desc muted">Hold POWER + HOME for 4s, then release POWER and hold HOME for 10s.</p>
+              <div class="dfu-meter">
+                <span class="dfu-sec mono" id="dfu-countdown">--</span>
+                <div class="dfu-track"><div class="dfu-fill" id="dfu-bar"></div></div>
+              </div>
+              <div class="dfu-btns">
+                <button type="button" class="btn btn-accent" id="dfu-start-btn">Start</button>
+                <button type="button" class="btn" id="dfu-reset-btn" disabled>Reset</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-tools" class="pane" hidden>
+          <h2 class="pane-heading">Tools</h2>
+          <div class="action-list">
+            <div class="tool-row">
+              <strong>Sideload IPA</strong>
+              <div class="tool-controls">
+                <label for="ipa-path" class="visually-hidden">IPA path</label>
+                <input type="text" id="ipa-path" class="input mono" placeholder="/path/to/app.ipa">
+                <button type="button" class="btn" id="btn-pick-ipa">Browse</button>
+                <button type="button" class="btn btn-accent" id="btn-sideload-go">Install</button>
+                <button type="button" class="btn" id="btn-sideload-list">List</button>
+              </div>
+            </div>
+
+            <div class="tool-row">
+              <strong>Boot Block</strong>
+              <div class="tool-controls">
+                <label for="block-path" class="visually-hidden">Boot block path</label>
+                <input type="text" id="block-path" class="input mono" placeholder="/path/to/block.bin">
+                <button type="button" class="btn" id="btn-pick-block">Browse</button>
+                <button type="button" class="btn" data-run="export-block">Export</button>
+                <button type="button" class="btn btn-accent" id="btn-import-block">Import</button>
+              </div>
+            </div>
+
+            <div class="tool-row">
+              <strong>Panic Logs</strong>
+              <div class="tool-controls">
+                <button type="button" class="btn" data-run="panic-check">Check Panics</button>
+                <button type="button" class="btn btn-accent" id="btn-panic-send">Send Panics</button>
+              </div>
+            </div>
+
+            <div class="tool-row">
+              <strong>Maintenance</strong>
+              <div class="tool-controls">
+                <button type="button" class="btn" data-run="clean">Clean Build</button>
+                <button type="button" class="btn" id="btn-refresh">Refresh Status</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-messages" class="pane pane-chat" hidden>
+          <div class="chat-bar">
+            <div class="chat-bar-left">
+              <span class="mono muted">ID <strong id="msg-id-value" class="mono">-</strong></span>
+              <button type="button" class="id-eye-btn" aria-label="Show support ID" aria-pressed="false" title="Show / hide ID">
+                <svg class="eye-open" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+              <span class="copy">
+                <button type="button" class="link-btn copy-button" command="--copy" commandfor="msg-id-value" aria-label="Copy support ID">Copy</button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+              <button type="button" class="btn btn-quiet" id="btn-open-forum-msg">Open in Forum</button>
+            </div>
+            <div class="chat-bar-right">
+              <label for="msg-name-input" class="visually-hidden">Optional handle</label>
+              <input id="msg-name-input" class="input input-inline" type="text" maxlength="40" placeholder="Name or handle">
+              <button type="button" class="btn btn-quiet" id="msg-save-name">Save</button>
+              <button type="button" class="btn btn-quiet" id="msg-refresh-btn">Refresh</button>
+            </div>
+          </div>
+          <div id="msg-error" class="chat-err" hidden></div>
+
+          <div class="chat-layout">
+            <div class="chat-main" id="chat-drop-zone">
+              <div id="msg-stream" class="chat-feed" role="log" aria-live="polite">
+                <div class="muted">Loading messages...</div>
+              </div>
+
+              <div id="msg-img-preview" class="attach-preview" hidden>
+                <img id="msg-img-thumb" src="" alt="Selected attachment preview" width="44" height="44">
+                <div id="msg-log-icon" class="attach-log-badge mono" hidden>LOG</div>
+                <div class="attach-preview-meta">
+                  <span id="msg-img-name" class="mono">image.png</span>
+                  <span id="msg-img-size" class="mono muted">0 KB</span>
+                </div>
+                <button type="button" class="btn btn-quiet" id="msg-img-clear">Remove</button>
+              </div>
+
+              <form id="msg-form" class="chat-form">
+                <input type="file" id="msg-file-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                <button type="button" class="btn btn-quiet" id="msg-attach-btn" title="Attach image (PNG, JPG, WebP, GIF)">Photo</button>
+                <button type="button" class="btn btn-quiet" id="msg-attach-log-btn" title="Attach current yigitzra1n console log">Log</button>
+                <label for="msg-input" class="visually-hidden">Message</label>
+                <textarea id="msg-input" class="chat-textarea" maxlength="1500" placeholder="Message Yigit... (drop/paste image or click Log)"></textarea>
+                <button type="submit" id="msg-send-btn" class="btn btn-accent">Send</button>
+              </form>
+            </div>
+
+            <aside id="crash-drawer" class="crash-drawer" aria-label="Device Crash Logs" hidden>
+              <div class="crash-head">
+                <div class="crash-head-title">
+                  <strong>Crash Logs</strong>
+                  <span id="crash-source-label" class="mono muted">iPhone connected</span>
+                </div>
+                <button type="button" class="btn btn-quiet btn-xs" id="crash-refresh-btn">Refresh</button>
+              </div>
+              <div class="crash-filter">
+                <input type="search" id="crash-search" class="input crash-search" placeholder="Filter reports..." aria-label="Filter crash reports">
+                <div class="crash-tabs" role="group" aria-label="Log filter">
+                  <button type="button" class="btn btn-xs crash-tab active" data-crash-filter="all">All</button>
+                  <button type="button" class="btn btn-xs crash-tab" data-crash-filter="panic">Panics</button>
+                  <button type="button" class="btn btn-xs crash-tab" data-crash-filter="crash">Crashes</button>
+                </div>
+              </div>
+              <div id="crash-status" class="crash-status muted">Scanning device logs...</div>
+              <div id="crash-list" class="crash-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="tab-forum" class="pane pane-forum" hidden>
+          <div class="forum-wrap">
+            <header class="forum-head">
+              <div>
+                <h1 class="forum-title">yigitzra1n Forum &amp; My Data</h1>
+                <p class="forum-desc muted">
+                  Join the yigitzra1n community forum to browse device-specific troubleshooting, share guides, and access your support messages, crash logs, and notices on the web using your yigitzra1n ID. No email required.
+                </p>
+              </div>
+              <div class="forum-head-actions">
+                <button type="button" class="btn btn-quiet" id="btn-forum-browse">Browse Forum ↗</button>
+                <button type="button" class="btn btn-quiet" id="btn-forum-guide">Install Guide ↗</button>
+              </div>
+            </header>
+
+            <div class="forum-id-strip">
+              <span class="muted">Support ID</span>
+              <strong id="forum-id-value" class="mono">-</strong>
+              <button type="button" class="id-eye-btn" aria-label="Show support ID" aria-pressed="false" title="Show / hide ID">
+                <svg class="eye-open" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+              </button>
+              <span class="copy">
+                <button type="button" class="link-btn copy-button" command="--copy" commandfor="forum-id-value" aria-label="Copy support ID">Copy</button>
+                <span class="copy-tip" role="status"></span>
+              </span>
+              <span class="forum-status-text mono muted" id="forum-account-state">Checking account status...</span>
+              <button type="button" class="btn btn-quiet btn-xs" id="btn-forum-refresh">Refresh</button>
+            </div>
+
+            <div id="forum-error" class="forum-alert forum-alert-err" hidden></div>
+            <div id="forum-success" class="forum-alert forum-alert-ok" hidden></div>
+
+            <div id="forum-claim-card" class="forum-card" hidden>
+              <h2 class="forum-card-title">Create your forum account</h2>
+              <p class="muted forum-card-sub">
+                Link a username and password directly to this yigitzra1n ID. Your logs and support messages remain private until you set a password.
+              </p>
+              <form id="forum-signup-form" class="forum-form" autocomplete="off">
+                <div class="forum-field">
+                  <label for="forum-username">Public username</label>
+                  <input id="forum-username" class="input" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="3-24 letters, digits, or _" required>
+                </div>
+                <div class="forum-field-row">
+                  <div class="forum-field">
+                    <label for="forum-pass1">Password</label>
+                    <input id="forum-pass1" class="input" type="password" minlength="12" maxlength="512" placeholder="At least 12 characters" required>
+                  </div>
+                  <div class="forum-field">
+                    <label for="forum-pass2">Repeat password</label>
+                    <input id="forum-pass2" class="input" type="password" minlength="12" maxlength="512" placeholder="Repeat password" required>
+                  </div>
+                </div>
+                <div class="forum-form-actions">
+                  <button type="submit" class="btn btn-primary" id="btn-forum-create">Create Forum Account</button>
+                  <button type="button" class="btn btn-quiet" id="btn-forum-open-claim">Open Setup in Browser ↗</button>
+                </div>
+              </form>
+            </div>
+
+            <div id="forum-linked-card" class="forum-card" hidden>
+              <h2 class="forum-card-title">Account linked</h2>
+              <p class="muted forum-card-sub">
+                This yigitzra1n ID is linked to a forum account. Open the forum portal in your browser to sign in and view your messages, logs, and topics.
+              </p>
+              <div class="forum-form-actions">
+                <button type="button" class="btn btn-primary" id="btn-forum-open-portal">Open Forum &amp; My Data ↗</button>
+              </div>
+            </div>
+
+            <div id="forum-fallback-card" class="forum-card" hidden>
+              <h2 class="forum-card-title">Open Forum &amp; My Data</h2>
+              <p class="muted forum-card-sub">
+                Generate a fresh 15-minute signed link and open your yigitzra1n ID portal directly in your browser.
+              </p>
+              <div class="forum-form-actions">
+                <button type="button" class="btn btn-primary" id="btn-forum-open-fallback">Open in Browser ↗</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div class="splitter" id="splitter" role="separator" aria-orientation="horizontal" aria-label="Resize debug log" hidden></div>
+
+      <section class="log-dock collapsed" id="log-dock" aria-label="Debug Log">
+        <div class="log-head">
+          <div class="log-head-left mono">
+            <button type="button" class="log-toggle" id="log-toggle-btn" aria-expanded="false" aria-controls="log-body">
+              <strong>Log</strong>
+            </button>
+            <span class="muted" id="con-status">Idle</span>
+          </div>
+          <div class="log-head-right">
+            <label class="chk chk-log"><input type="checkbox" id="opt-show-errors"> Errors</label>
+            <button type="button" class="btn btn-quiet" id="con-send-log-btn" title="Attach this log to Messages">Send Log</button>
+            <button type="button" class="btn btn-quiet" id="con-copy-btn">Copy</button>
+            <button type="button" class="btn btn-quiet" id="con-clear-btn">Clear</button>
+            <button type="button" class="btn btn-quiet btn-danger" id="con-stop-btn" disabled>Stop</button>
+          </div>
+        </div>
+        <div class="log-body" id="log-body" hidden>
+          <pre id="console-out" class="log-out"></pre>
+          <form id="stdin-form" class="log-stdin">
+            <label for="stdin-input" class="visually-hidden">Terminal input</label>
+            <input id="stdin-input" class="input mono" type="text" placeholder="Input for running command..." autocomplete="off">
+            <button type="submit" class="btn btn-quiet">Send</button>
+            <button type="button" class="btn btn-quiet" id="stdin-enter-btn">Enter</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="img-lightbox-dialog" class="modal lightbox-modal" aria-label="Image preview">
+    <div class="lightbox-wrap">
+      <img id="img-lightbox-el" src="" alt="Full attachment preview">
+      <div class="lightbox-foot">
+        <span id="img-lightbox-name" class="mono muted"></span>
+        <button type="button" class="btn btn-accent" id="img-lightbox-close">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="askpass-dialog" class="modal">
+    <form id="askpass-form" class="modal-box">
+      <h2>Administrator Password</h2>
+      <p id="askpass-prompt" class="muted">yigitzra1n needs sudo access to continue.</p>
+      <label for="askpass-input" class="visually-hidden">Password</label>
+      <input id="askpass-input" class="input" type="password" autocomplete="current-password" required>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="askpass-cancel">Cancel</button>
+        <button type="submit" class="btn btn-accent">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reboot-dialog" class="modal" aria-labelledby="reboot-dialog-title">
+    <form method="dialog" class="modal-box">
+      <h2 id="reboot-dialog-title">Reboot Required</h2>
+      <p id="reboot-dialog-msg" class="muted">Power off your iPhone, enter DFU mode, and click Boot to apply updates.</p>
+      <div class="modal-actions">
+        <button type="submit" value="ok" class="btn btn-accent" autofocus>Got it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>window.__YIGITZ_TOKEN__ = "__GUI_TOKEN__";</script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
